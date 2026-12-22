@@ -14,28 +14,30 @@ public final class GameModel {
         this.player = player;
     }
 
-    public void move(Direction direction) {
+    public boolean move(Direction direction) {
         int targetRow = player.getRow() + direction.getRowDelta();
         int targetCol = player.getCol() + direction.getColDelta();
 
         if (!isInside(targetRow, targetCol)) {
-            return;
+            return false;
         }
 
         Entité target = map[targetRow][targetCol];
         if (target == null) {
             movePlayer(targetRow, targetCol);
+            return true;
         } else if (target instanceof Box) {
-            pushBox((Box) target, targetRow, targetCol, direction);
+            return pushBox((Box) target, targetRow, targetCol, direction);
         }
+        return false;
     }
 
-    private void pushBox(Box box, int boxRow, int boxCol, Direction direction) {
+    private boolean pushBox(Box box, int boxRow, int boxCol, Direction direction) {
         int pushRow = boxRow + direction.getRowDelta();
         int pushCol = boxCol + direction.getColDelta();
 
         if (!isInside(pushRow, pushCol) || map[pushRow][pushCol] != null) {
-            return;
+            return false;
         }
 
         map[pushRow][pushCol] = box;
@@ -43,6 +45,7 @@ public final class GameModel {
         box.setCol(pushCol);
         map[boxRow][boxCol] = null;
         movePlayer(boxRow, boxCol);
+        return true;
     }
 
     private void movePlayer(int row, int col) {
@@ -78,5 +81,31 @@ public final class GameModel {
 
     public Player getPlayer() {
         return player;
+    }
+
+    public Snapshot captureState() {
+        Entité[][] mapSnapshot = new Entité[map.length][];
+        for (int row = 0; row < map.length; row++) {
+            mapSnapshot[row] = map[row].clone();
+        }
+        return new Snapshot(mapSnapshot, player.getRow(), player.getCol());
+    }
+
+    public void restore(Snapshot snapshot) {
+        for (int row = 0; row < map.length; row++) {
+            for (int col = 0; col < map[row].length; col++) {
+                Entité entity = snapshot.map()[row][col];
+                map[row][col] = entity;
+                if (entity instanceof Box box) {
+                    box.setRow(row);
+                    box.setCol(col);
+                }
+            }
+        }
+        player.setRow(snapshot.playerRow());
+        player.setCol(snapshot.playerCol());
+    }
+
+    public record Snapshot(Entité[][] map, int playerRow, int playerCol) {
     }
 }

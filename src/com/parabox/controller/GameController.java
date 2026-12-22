@@ -22,4 +22,12 @@ public final class GameController {
     public boolean isWon() {
         return model.isWon();
     }
+
+    public void undo() {
+        invoker.undo();
+    }
+
+    public boolean canUndo() {
+        return invoker.canUndo();
+    }
 }

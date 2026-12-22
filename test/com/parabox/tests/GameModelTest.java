@@ -4,6 +4,8 @@ import com.parabox.factory.EntityFactory;
 import com.parabox.factory.LevelCatalog;
 import com.parabox.factory.LevelEntry;
 import com.parabox.factory.LevelFactory;
+import com.parabox.command.CommandInvoker;
+import com.parabox.command.MoveCommand;
 import com.parabox.model.Box;
 import com.parabox.model.Direction;
 import com.parabox.model.Entité;
@@ -25,6 +27,7 @@ public final class GameModelTest {
         testHarderLevelFactory();
         testLevelCatalog();
         testEntityFactory();
+        testUndo();
         testThemeFactories();
         System.out.println("GameModelTest passed");
     }
@@ -103,6 +106,30 @@ public final class GameModelTest {
                 "Ice player image should load");
         assertEquals(270, (int) iceAssets.goal().getWidth(),
                 "Ice theme should use the default goal image");
+    }
+
+    private static void testUndo() {
+        Entité[][] map = new Entité[16][16];
+        map[1][2] = new Box(1, 2);
+        Player player = new Player(1, 1);
+        GameModel model = new GameModel(map, List.of(new Goal(1, 3)), player);
+        CommandInvoker invoker = new CommandInvoker();
+
+        invoker.execute(new MoveCommand(model, Direction.RIGHT));
+
+        assertEquals(2, player.getCol(), "Move should update the player");
+        assertTrue(invoker.canUndo(), "Successful move should be undoable");
+
+        invoker.undo();
+
+        assertEquals(1, player.getCol(), "Undo should restore the player");
+        assertTrue(map[1][2] instanceof Box, "Undo should restore the box position");
+        assertTrue(map[1][3] == null, "Undo should clear the pushed box destination");
+        assertTrue(!invoker.canUndo(), "Undo history should be empty");
+
+        map[1][2] = new Wall(1, 2);
+        invoker.execute(new MoveCommand(model, Direction.RIGHT));
+        assertTrue(!invoker.canUndo(), "Blocked moves should not be undoable");
     }
 
     private static void assertTrue(boolean condition, String message) {
