@@ -1,0 +1,12 @@
+{
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-25",
+            "path": "C:\\Users\\azgui\\.vscode\\extensions\\redhat.java-1.59.0-win32-x64\\jre\\25.0.5.1-win32-x86_64",
+            "default": true
+        }
+    ],
+    "java.project.referencedLibraries": [
+        "C:\\Users\\azgui\\Downloads\\openjfx-25.0.1_windows-x64_bin-sdk\\javafx-sdk-25.0.1\\lib\\*.jar"
+    ]
+}
