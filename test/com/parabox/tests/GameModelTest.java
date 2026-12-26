@@ -6,6 +6,7 @@ import com.parabox.factory.LevelEntry;
 import com.parabox.factory.LevelFactory;
 import com.parabox.command.CommandInvoker;
 import com.parabox.command.MoveCommand;
+import com.parabox.controller.GameController;
 import com.parabox.model.Box;
 import com.parabox.model.Direction;
 import com.parabox.model.Entité;
@@ -13,6 +14,7 @@ import com.parabox.model.GameModel;
 import com.parabox.model.Goal;
 import com.parabox.model.Player;
 import com.parabox.model.Wall;
+import com.parabox.strategy.ReverseMovementStrategy;
 import com.parabox.theme.Theme;
 import com.parabox.theme.ThemeAssets;
 import com.parabox.theme.ThemeFactoryProvider;
@@ -28,6 +30,8 @@ public final class GameModelTest {
         testLevelCatalog();
         testEntityFactory();
         testUndo();
+        testReverseMovementStrategy();
+        testReverseControllerMovement();
         testThemeFactories();
         System.out.println("GameModelTest passed");
     }
@@ -130,6 +134,32 @@ public final class GameModelTest {
         map[1][2] = new Wall(1, 2);
         invoker.execute(new MoveCommand(model, Direction.RIGHT));
         assertTrue(!invoker.canUndo(), "Blocked moves should not be undoable");
+    }
+
+    private static void testReverseMovementStrategy() {
+        ReverseMovementStrategy strategy = new ReverseMovementStrategy();
+
+        assertTrue(strategy.apply(Direction.UP) == Direction.DOWN,
+                "Reverse mode should turn up into down");
+        assertTrue(strategy.apply(Direction.DOWN) == Direction.UP,
+                "Reverse mode should turn down into up");
+        assertTrue(strategy.apply(Direction.LEFT) == Direction.RIGHT,
+                "Reverse mode should turn left into right");
+        assertTrue(strategy.apply(Direction.RIGHT) == Direction.LEFT,
+                "Reverse mode should turn right into left");
+    }
+
+    private static void testReverseControllerMovement() {
+        Entité[][] map = new Entité[16][16];
+        Player player = new Player(1, 2);
+        GameModel model = new GameModel(map, List.of(), player);
+        GameController controller = new GameController(model,
+                new CommandInvoker(), new ReverseMovementStrategy());
+
+        controller.move(Direction.RIGHT);
+
+        assertEquals(1, player.getCol(),
+                "Reverse mode should move left when right is pressed");
     }
 
     private static void assertTrue(boolean condition, String message) {

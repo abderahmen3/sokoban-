@@ -8,7 +8,7 @@ public class paraboxClone extends Application {
     @Override
     public void start(Stage primaryStage) {
         primaryStage.show();
-        new GameContext(primaryStage).start();
+        GameContext.getInstance(primaryStage).start();
     }
 
     public static void main(String[] args) {
